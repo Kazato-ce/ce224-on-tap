@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn tập CE224 — Thiết kế hệ thống nhúng (STM32F407VET6)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Header -->
+    <header class="mobile-header no-print">
+      <button id="mobileMenuBtn" class="icon-btn" aria-label="Mở menu">☰</button>
+      <div class="brand-compact">
+        <span class="brand-badge">CE224</span>
+        <strong>Ôn tập Hệ thống nhúng</strong>
+      </div>
+      <button id="themeToggleMobile" class="icon-btn" title="Đổi giao diện Sáng/Tối">🌙</button>
+    </header>
+
+    <!-- Sidebar Backdrop (mobile) -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop no-print"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar no-print">
+      <div class="sidebar-brand">
+        <div class="brand-logo">M4</div>
+        <div>
+          <div class="brand-title">CE224 · UIT</div>
+          <div class="brand-sub">STM32F407VET6 "Black"</div>
+        </div>
+      </div>
+
+      <div class="sidebar-search-wrap">
+        <input id="globalSearchInput" type="search" placeholder="Tìm nhanh khái niệm, chân, câu..." autocomplete="off" />
+      </div>
+
+      <nav class="nav-list" id="mainNav">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">🏠</span><span>Tổng quan & Tiến độ</span>
+        </button>
+        <button class="nav-item" data-view="weeks">
+          <span class="nav-icon">📚</span><span>Tóm tắt theo Tuần</span>
+        </button>
+        <button class="nav-item" data-view="quiz">
+          <span class="nav-icon">✅</span><span>Trắc nghiệm (40 câu)</span>
+        </button>
+        <button class="nav-item" data-view="exam">
+          <span class="nav-icon">📝</span><span>Thi thử Cuối kỳ</span>
+        </button>
+        <button class="nav-item" data-view="supplement">
+          <span class="nav-icon">📌</span><span>Bổ sung 53–83 & A1–A11</span>
+        </button>
+        <button class="nav-item" data-view="flashcards">
+          <span class="nav-icon">🃏</span><span>Flashcards</span>
+        </button>
+        <button class="nav-item" data-view="calculators">
+          <span class="nav-icon">🧮</span><span>Công cụ tính toán</span>
+        </button>
+        <button class="nav-item" data-view="traps">
+          <span class="nav-icon">⚠️</span><span>Bẫy thi & Lưu ý</span>
+        </button>
+        <button class="nav-item" data-view="cheatsheet">
+          <span class="nav-icon">🖨️</span><span>Cheat-sheet (In giấy)</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="exam-note">
+          <strong>Cấu trúc thi:</strong> 12 TN (6đ) + 2 TL (4đ)<br />
+          Được dùng <strong>tài liệu giấy</strong>, cấm thiết bị điện tử.
+        </div>
+        <div class="footer-actions">
+          <button id="themeToggle" class="btn btn-sm btn-ghost">🌙 Giao diện tối</button>
+          <button id="resetProgressBtn" class="btn btn-sm btn-ghost" title="Xoá tiến độ lưu trữ">↺ Reset</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div id="searchResultsBanner" class="search-results-panel hidden no-print"></div>
+
+      <!-- VIEW: DASHBOARD -->
+      <section id="view-dashboard" class="view active"></section>
+
+      <!-- VIEW: WEEKS -->
+      <section id="view-weeks" class="view"></section>
+
+      <!-- VIEW: QUIZ -->
+      <section id="view-quiz" class="view"></section>
+
+      <!-- VIEW: EXAM -->
+      <section id="view-exam" class="view"></section>
+
+      <!-- VIEW: SUPPLEMENT -->
+      <section id="view-supplement" class="view"></section>
+
+      <!-- VIEW: FLASHCARDS -->
+      <section id="view-flashcards" class="view"></section>
+
+      <!-- VIEW: CALCULATORS -->
+      <section id="view-calculators" class="view"></section>
+
+      <!-- VIEW: TRAPS -->
+      <section id="view-traps" class="view"></section>
+
+      <!-- VIEW: CHEATSHEET -->
+      <section id="view-cheatsheet" class="view"></section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast no-print"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

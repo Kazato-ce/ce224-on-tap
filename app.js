@@ -1,5 +1,25 @@
 // CE224 Interactive Study App Logic (Vanilla JS, 100% offline, localStorage persistence)
 
+// Gộp dữ liệu bổ sung từ data_extra.js (Đề A/B, Handout R11, Bài tập thiết kế, V5)
+if (typeof EXAM_A_DATA !== "undefined" && typeof EXAM_B_DATA !== "undefined") {
+  if (!MCQ_BANK.some(q => q.id === 101)) {
+    MCQ_BANK.push(...EXAM_A_DATA.mcqs, ...EXAM_B_DATA.mcqs);
+  }
+}
+if (typeof EXTRA_FLASHCARDS !== "undefined") {
+  if (!FLASHCARDS.some(f => f.id === 33)) {
+    FLASHCARDS.push(...EXTRA_FLASHCARDS);
+  }
+}
+if (typeof INCONSISTENCIES_DATA !== "undefined") {
+  if (!INCONSISTENCIES_DATA.some(s => s.includes("Đề tham khảo A/B"))) {
+    INCONSISTENCIES_DATA.unshift(
+      "Cấu trúc thi cuối kỳ (CẬP NHẬT TỪ ĐỀ A/B HK1 2026-2027): 75 phút, KHÔNG sử dụng tài liệu, được dùng máy tính cầm tay. 30 câu TN × 0,25 đ (7,5 đ) + 1 câu TL gồm a/b/c (2,5 đ). Khác với slide Tuần 0 cũ (12 TN + 2 TL, dùng tài liệu giấy) — cần theo thông báo mới nhất của giảng viên!",
+      "Đề tham khảo A, Câu 11: Đề ghi '2400 byte/s hữu ích', 48 byte → 48/2400 = 20 ms (đáp án bảng: C — ĐÚNG). File giải thích gốc Đề A ghi nhầm 2400 thành bit/s nên tính ra 200 ms."
+    );
+  }
+}
+
 const STORAGE_KEY = "ce224_study_state_v1";
 
 function loadState() {
@@ -33,6 +53,7 @@ let quizFilterMode = "all"; // all | wrong | bookmark | unanswered
 let suppTab = "B"; // A | B
 let suppCat = "all";
 let suppQuery = "";
+let handoutTab = "handout"; // handout | v5
 let fcCat = "all";
 let fcOnlyNeedReview = false;
 let fcIndex = 0;
@@ -101,6 +122,8 @@ function switchView(viewName) {
   if (viewName === "weeks") renderWeeks();
   if (viewName === "quiz") renderQuiz();
   if (viewName === "exam") renderExam();
+  if (viewName === "design") renderDesign();
+  if (viewName === "handout") renderHandout();
   if (viewName === "supplement") renderSupplement();
   if (viewName === "flashcards") renderFlashcards();
   if (viewName === "calculators") renderCalculators();
@@ -165,12 +188,12 @@ function renderDashboard() {
   el.innerHTML = `
     <div class="hero">
       <h1>Ôn tập cuối kỳ CE224 — Thiết kế hệ thống nhúng</h1>
-      <p>Tổng hợp bám sát slide Tuần 0–4, 7–9 (<code>agent.md</code>) và bộ câu hỏi bổ sung A1–A11, 53–83. Board: <strong>STM32F407VET6 "Black"</strong>.</p>
+      <p>Đã cập nhật đầy đủ từ <strong>Đề tham khảo A & B</strong>, <strong>Handout CE224.R11</strong>, <strong>5 Bài tập thiết kế</strong> và <strong>12 Chuyên đề V5</strong> của TS. Đoàn Duy.</p>
       <div class="btn-group">
-        <button class="btn btn-light" onclick="switchView('exam')">📝 Bắt đầu Thi thử (12 TN + 2 TL)</button>
-        <button class="btn btn-outline-light" onclick="switchView('quiz')">✅ Luyện trắc nghiệm</button>
-        <button class="btn btn-outline-light" onclick="switchView('calculators')">🧮 Công cụ tính toán</button>
-        <button class="btn btn-outline-light" onclick="switchView('cheatsheet')">🖨️ Cheat-sheet in giấy</button>
+        <button class="btn btn-light" onclick="switchView('exam')">📝 Thi thử Đề A / B (30 TN + 1 TL)</button>
+        <button class="btn btn-outline-light" onclick="switchView('quiz')">✅ Ngân hàng 100 câu TN</button>
+        <button class="btn btn-outline-light" onclick="switchView('design')">🛠️ 6 Bài tập Thiết kế</button>
+        <button class="btn btn-outline-light" onclick="switchView('handout')">📖 Handout & 12 CĐ V5</button>
       </div>
     </div>
 
@@ -202,15 +225,15 @@ function renderDashboard() {
 
     <div class="grid grid-2">
       <div class="card">
-        <h2>Cấu trúc đề thi cuối kỳ (Tuần 0)</h2>
+        <h2>Cấu trúc đề thi cuối kỳ (Cập nhật từ Đề A/B)</h2>
         <ul class="clean-list">
-          <li><strong>${esc(COURSE_INFO.examRule)}</strong></li>
-          <li>${esc(COURSE_INFO.examPart1)}</li>
-          <li>${esc(COURSE_INFO.examPart2)}</li>
-          <li><strong>Dạng rất hay ra thi:</strong> tính lại tần số clock <strong>APB/Timer (Tuần 2)</strong>, <strong>AMAT & kích thước cache tối ưu (Tuần 3)</strong>, tách trường địa chỉ cache, phân xử I²C/CAN, FSM.</li>
+          <li><strong>Thời gian: 75 phút.</strong> <strong>KHÔNG sử dụng tài liệu.</strong> Được sử dụng máy tính cầm tay.</li>
+          <li><strong>Phần Trắc nghiệm (7,5 đ):</strong> 30 câu × 0,25 đ.</li>
+          <li><strong>Phần Tự luận (2,5 đ):</strong> 1 câu thiết kế & tính toán gồm 3 ý: <strong>(a)</strong> Vẽ sơ đồ khối 1,0 đ · <strong>(b)</strong> Tính toán 1,0 đ · <strong>(c)</strong> Kiểm chứng / đề xuất 0,5 đ.</li>
+          <li><strong>Lưu ý so với slide Tuần 0 cũ:</strong> Slide đầu kỳ ghi 12 TN + 2 TL & được dùng tài liệu giấy — ưu tiên ôn theo chuẩn <strong>Đề tham khảo A/B mới nhất</strong> (không tài liệu!).</li>
         </ul>
         <div class="callout callout-warn" style="margin-bottom:0;">
-          <strong>Lưu ý phạm vi:</strong> Không có slide <strong>Tuần 5, 6, 10</strong>. Các nội dung ngoài slide (RTOS, deadlock, priority inversion, chuỗi biên dịch sâu…) đều được gắn nhãn <span class="badge badge-outside">[Ngoài slide]</span>.
+          <strong>Điểm nhấn mới:</strong> Bổ sung đầy đủ <strong>Verification/Validation, HFSM (History/Reset/Preemptive), Sensor Fusion (Marzullo vs Schmid & Schossmaier), FIFO/Backlog, Dòng trung bình/Pin, 6 Bài tập Thiết kế thực tế</strong>.
         </div>
       </div>
 
@@ -424,7 +447,9 @@ function renderQuiz() {
 
     <div class="filter-bar">
       <select onchange="quizFilterWeek=this.value;renderQuiz();">
-        <option value="all" ${quizFilterWeek === "all" ? "selected" : ""}>Tất cả tuần</option>
+        <option value="all" ${quizFilterWeek === "all" ? "selected" : ""}>Tất cả nguồn (100 câu)</option>
+        <option value="de_a" ${quizFilterWeek === "de_a" ? "selected" : ""}>Đề tham khảo A (30 câu)</option>
+        <option value="de_b" ${quizFilterWeek === "de_b" ? "selected" : ""}>Đề tham khảo B (30 câu)</option>
         ${weeks.map(w => `<option value="${w.id}" ${quizFilterWeek === w.id ? "selected" : ""}>${esc(w.label)}</option>`).join("")}
       </select>
       <select onchange="quizFilterCat=this.value;renderQuiz();">
@@ -453,14 +478,38 @@ function shuffle(arr) {
   return a;
 }
 
-function startNewExam(durationMinutes = 75) {
+function startNewExam(durationMinutes = 75, mode = "new_random") {
   clearInterval(examTimerInterval);
-  const mcqs = shuffle(MCQ_BANK).slice(0, 12);
-  // Prioritize classic calculation essays (e1 Clock, e2 AMAT, etc.) by picking 2 random from ESSAY_BANK
-  const essays = shuffle(ESSAY_BANK).slice(0, 2);
+  let mcqs, essays, mcqPointsEach = 0.25, label = "Đề ngẫu nhiên chuẩn mới (30 TN + 1 TL)";
+
+  if (mode === "de_a" && typeof EXAM_A_DATA !== "undefined") {
+    mcqs = EXAM_A_DATA.mcqs.slice();
+    essays = [EXAM_A_DATA.essay];
+    mcqPointsEach = 0.25;
+    label = EXAM_A_DATA.title;
+  } else if (mode === "de_b" && typeof EXAM_B_DATA !== "undefined") {
+    mcqs = EXAM_B_DATA.mcqs.slice();
+    essays = [EXAM_B_DATA.essay];
+    mcqPointsEach = 0.25;
+    label = EXAM_B_DATA.title;
+  } else if (mode === "old_12") {
+    mcqs = shuffle(MCQ_BANK).slice(0, 12);
+    essays = shuffle(ESSAY_BANK).slice(0, 2);
+    mcqPointsEach = 0.5;
+    label = "Đề mẫu cũ Tuần 0 (12 TN + 2 TL)";
+  } else {
+    mcqs = shuffle(MCQ_BANK).slice(0, 30);
+    const pool = (typeof EXAM_A_DATA !== "undefined") ? [EXAM_A_DATA.essay, EXAM_B_DATA.essay, ...ESSAY_BANK] : ESSAY_BANK;
+    essays = [shuffle(pool)[0]];
+    mcqPointsEach = 0.25;
+  }
+
   examSession = {
+    mode,
+    label,
     mcqs,
     essays,
+    mcqPointsEach,
     answers: {},
     rubricChecked: {}, // { `${essayId}_${idx}`: true }
     submitted: false,
@@ -516,7 +565,8 @@ function calcExamScores() {
   examSession.mcqs.forEach(q => {
     if (examSession.answers[q.id] === q.ans) mcqCorrect++;
   });
-  const mcqScore = mcqCorrect * 0.5;
+  const ptsEach = examSession.mcqPointsEach || 0.25;
+  const mcqScore = mcqCorrect * ptsEach;
   let essayScore = 0;
   examSession.essays.forEach(e => {
     e.rubric.forEach((r, idx) => {
@@ -557,24 +607,34 @@ function renderExam() {
       <div class="page-header">
         <div>
           <h1>Thi thử cuối kỳ CE224</h1>
-          <p class="page-subtitle">Đúng cấu trúc đề của TS. Đoàn Duy: <strong>12 câu Trắc nghiệm (6 đ) + 2 câu Tự luận (4 đ)</strong>.</p>
+          <p class="page-subtitle">Cập nhật theo chuẩn <strong>Đề tham khảo A & B</strong>: 75 phút, <strong>30 câu TN (7,5 đ) + 1 câu TL (2,5 đ)</strong>, không dùng tài liệu.</p>
         </div>
       </div>
 
-      <div class="card">
-        <h2>Chọn chế độ thi thử</h2>
-        <p style="color:var(--text-muted);">Hệ thống bốc ngẫu nhiên 12 câu từ ngân hàng 40 câu trắc nghiệm và 2 bài tự luận từ 8 bài có barem chi tiết.</p>
-        <div class="btn-group" style="margin-top:12px;">
-          <button class="btn btn-primary" onclick="startNewExam(75)">⏱️ Bắt đầu (75 phút)</button>
-          <button class="btn" onclick="startNewExam(90)">⏱️ Bắt đầu (90 phút)</button>
-          <button class="btn" onclick="startNewExam(0)">∞ Không giới hạn thời gian</button>
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>🔥 Đề tham khảo gốc (TS. Đoàn Duy)</h2>
+          <p style="color:var(--text-muted);font-size:0.9rem;">Làm đúng nguyên bản đề thi thử HK1 2026–2027 kèm lời giải và barem chi tiết.</p>
+          <div class="btn-group" style="margin-top:10px;">
+            <button class="btn btn-primary" onclick="startNewExam(75, 'de_a')">📄 Đề tham khảo A (FIFO)</button>
+            <button class="btn btn-primary" onclick="startNewExam(75, 'de_b')">📄 Đề tham khảo B (UART)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>🔀 Đề thi thử ngẫu nhiên</h2>
+          <p style="color:var(--text-muted);font-size:0.9rem;">Trộn ngẫu nhiên từ ngân hàng <strong>100 câu trắc nghiệm</strong> và các bài tự luận có barem.</p>
+          <div class="btn-group" style="margin-top:10px;">
+            <button class="btn btn-success" onclick="startNewExam(75, 'new_random')">⏱️ 30 TN + 1 TL (75 phút)</button>
+            <button class="btn" onclick="startNewExam(75, 'old_12')">12 TN + 2 TL (mẫu cũ)</button>
+          </div>
         </div>
       </div>
 
       <div class="card">
         <h2>Lịch sử thi thử (${state.examHistory.length} lượt)</h2>
         ${state.examHistory.length
-          ? `<div class="table-wrap"><table><thead><tr><th>Thời gian</th><th>TN (/6)</th><th>TL (/4)</th><th>Tổng (/10)</th></tr></thead><tbody>
+          ? `<div class="table-wrap"><table><thead><tr><th>Thời gian</th><th>TN</th><th>TL</th><th>Tổng (/10)</th></tr></thead><tbody>
               ${state.examHistory.map(h => `<tr><td>${esc(h.date)}</td><td>${h.mcqScore.toFixed(2)}</td><td>${h.essayScore.toFixed(2)}</td><td><strong>${h.total.toFixed(2)}</strong></td></tr>`).join("")}
             </tbody></table></div>`
           : `<p style="color:var(--text-muted);">Chưa có lượt thi nào.</p>`
@@ -587,6 +647,9 @@ function renderExam() {
   const keys = ["A", "B", "C", "D"];
   const answeredCount = Object.keys(examSession.answers).length;
   const sc = calcExamScores();
+  const totalMcq = examSession.mcqs.length;
+  const maxMcqPts = (totalMcq * examSession.mcqPointsEach).toFixed(1);
+  const maxEssayPts = examSession.essays.reduce((s, e) => s + e.rubric.reduce((a, r) => a + r.pts, 0), 0).toFixed(1);
 
   const stickyBar = `
     <div class="exam-sticky-bar">
@@ -594,14 +657,14 @@ function renderExam() {
         ${examSession.durationMinutes > 0 && !examSession.submitted
           ? `<span id="examTimerBadge" class="timer-badge ${examSession.secondsLeft <= 300 ? "urgent" : ""}">${formatTime(examSession.secondsLeft)}</span>`
           : `<span class="badge badge-info">${examSession.submitted ? "ĐÃ NỘP BÀI" : "Không giới hạn giờ"}</span>`}
-        <span style="font-size:0.9rem;">Đã chọn: <strong>${answeredCount}/12</strong> câu TN</span>
-        ${examSession.submitted ? `<span class="badge badge-success">Điểm: ${sc.total.toFixed(2)}/10 (TN ${sc.mcqScore.toFixed(2)} + TL ${sc.essayScore.toFixed(2)})</span>` : ""}
+        <span style="font-size:0.9rem;">Đã chọn: <strong>${answeredCount}/${totalMcq}</strong> câu TN</span>
+        ${examSession.submitted ? `<span class="badge badge-success">Điểm: ${sc.total.toFixed(2)} (TN ${sc.mcqScore.toFixed(2)}/${maxMcqPts} + TL ${sc.essayScore.toFixed(2)}/${maxEssayPts})</span>` : ""}
       </div>
       <div class="btn-group">
         ${!examSession.submitted
           ? `<button class="btn btn-primary btn-sm" onclick="submitExam()">✓ Nộp bài & Xem barem</button>`
-          : `<button class="btn btn-success btn-sm" onclick="saveExamToHistory()">💾 Lưu điểm vào lịch sử</button>`}
-        <button class="btn btn-sm" onclick="startNewExam(${examSession.durationMinutes})">🔀 Tạo đề mới</button>
+          : `<button class="btn btn-success btn-sm" onclick="saveExamToHistory()">💾 Lưu điểm</button>`}
+        <button class="btn btn-sm" onclick="examSession=null;clearInterval(examTimerInterval);renderExam();">↩ Đổi đề khác</button>
       </div>
     </div>`;
 
@@ -612,7 +675,7 @@ function renderExam() {
       <div class="quiz-card">
         <div class="quiz-meta">
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-            <span class="badge badge-muted">Câu ${i + 1}/12 (0,5 đ)</span>
+            <span class="badge badge-muted">Câu ${i + 1}/${totalMcq} (${examSession.mcqPointsEach} đ)</span>
             ${renderSourceBadge(q.src)}
           </div>
         </div>
@@ -631,7 +694,7 @@ function renderExam() {
           }).join("")}
         </div>
         ${submitted ? `<div class="quiz-explain ${chosen === q.ans ? "is-correct" : "is-wrong"}">
-          <strong>${chosen === q.ans ? "✓ Đúng (+0,5đ)" : "✗ Sai (0đ)"}</strong> — Đáp án <strong>${keys[q.ans]}</strong>. ${esc(q.exp)}
+          <strong>${chosen === q.ans ? "✓ Đúng (+" + examSession.mcqPointsEach + "đ)" : "✗ Sai (0đ)"}</strong> — Đáp án <strong>${keys[q.ans]}</strong>. ${esc(q.exp)}
         </div>` : ""}
       </div>`;
   }).join("");
@@ -639,8 +702,8 @@ function renderExam() {
   const essayHtml = examSession.essays.map((e, i) => `
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-        <h3 style="margin:0;">Tự luận ${i + 1}/2 (2,0 đ): ${esc(e.title)}</h3>
-        <span class="badge badge-week">${esc(WEEKS_DATA.find(w => w.id === e.week)?.label || e.week)}</span>
+        <h3 style="margin:0;">Tự luận ${i + 1}/${examSession.essays.length}: ${esc(e.title)}</h3>
+        <span class="badge badge-week">${esc(e.week === "de_a" ? "Đề A" : e.week === "de_b" ? "Đề B" : (WEEKS_DATA.find(w => w.id === e.week)?.label || e.week))}</span>
       </div>
       <p style="white-space:pre-line;margin:8px 0 12px;">${esc(e.prompt)}</p>
       ${examSession.submitted ? `
@@ -654,26 +717,130 @@ function renderExam() {
             const key = `${e.id}_${rIdx}`;
             return `<label class="rubric-row" style="cursor:pointer;">
               <input type="checkbox" ${examSession.rubricChecked[key] ? "checked" : ""} onchange="toggleExamRubric('${e.id}', ${rIdx})" />
-              <span><strong>+${r.pts.toFixed(1)} đ</strong> — ${esc(r.text)}</span>
+              <span><strong>+${r.pts.toFixed(2).replace(/\.?0+$/, "")} đ</strong> — ${esc(r.text)}</span>
             </label>`;
           }).join("")}
         </div>
-      ` : `<textarea class="form-control" style="width:100%;min-height:110px;font-family:var(--mono);" placeholder="Ghi nháp công thức, thay số và kết quả tại đây... (Sau khi nộp bài sẽ hiện lời giải + barem để tự chấm)"></textarea>`}
+      ` : `<textarea class="form-control" style="width:100%;min-height:110px;font-family:var(--mono);" placeholder="Ghi nháp sơ đồ, công thức, thay số và kết quả tại đây... (Sau khi nộp bài sẽ hiện lời giải + barem để tự chấm)"></textarea>`}
     </div>
   `).join("");
 
   el.innerHTML = `
     <div class="page-header">
       <div>
-        <h1>Đề thi thử CE224</h1>
-        <p class="page-subtitle">Phần 1: 12 Trắc nghiệm (6,0 đ) · Phần 2: 2 Tự luận (4,0 đ)</p>
+        <h1>${esc(examSession.label)}</h1>
+        <p class="page-subtitle">Phần 1: ${totalMcq} Trắc nghiệm (${maxMcqPts} đ) · Phần 2: ${examSession.essays.length} Tự luận (${maxEssayPts} đ)</p>
       </div>
     </div>
     ${stickyBar}
-    <h2>Phần 1 — Trắc nghiệm (6,0 điểm)</h2>
+    <h2>Phần 1 — Trắc nghiệm (${maxMcqPts} điểm)</h2>
     ${mcqHtml}
-    <h2>Phần 2 — Tự luận (4,0 điểm)</h2>
+    <h2>Phần 2 — Tự luận (${maxEssayPts} điểm)</h2>
     ${essayHtml}
+  `;
+}
+
+// ==================== VIEW: DESIGN PROBLEMS ====================
+function renderDesign() {
+  const el = document.getElementById("view-design");
+  const list = typeof DESIGN_PROBLEMS !== "undefined" ? DESIGN_PROBLEMS : [];
+  el.innerHTML = `
+    <div class="page-header">
+      <div>
+        <h1>Bài tập Thiết kế & Tích hợp (${list.length} bài)</h1>
+        <p class="page-subtitle">Tổng hợp từ <code>CE224-Bài-tập-thiết-kế.pdf</code> (TS. Đoàn Duy) và bài tích hợp trong <code>CE224_On_tap.docx</code> (V5).</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Cách lập luận khi giải tự luận thiết kế:</strong> (1) Rút yêu cầu (đại lượng, dải đo, sai số, thời gian, điện áp, dòng) → (2) Đặt cạnh thông số linh kiện, tính rồi so sánh → (3) Kiểm tra chỗ nối (điện áp, loại tín hiệu, chiều truyền) → (4) Vẽ sơ đồ ghi rõ tên khối, giao tiếp, mũi tên chiều.
+    </div>
+
+    ${list.map(d => `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <h2 style="margin:0;">${esc(d.title)}</h2>
+          <span class="badge badge-info">${esc(d.tag)}</span>
+        </div>
+        <p style="white-space:pre-line;margin:8px 0 12px;">${esc(d.prompt)}</p>
+        <details class="accordion">
+          <summary>Xem gợi ý giải chi tiết</summary>
+          <div class="accordion-body">
+            <div style="padding-top:10px;">
+              ${d.solution.map(s => `<pre style="white-space:pre-wrap;">${esc(s)}</pre>`).join("")}
+            </div>
+          </div>
+        </details>
+      </div>
+    `).join("")}
+  `;
+}
+
+// ==================== VIEW: HANDOUT & 12 V5 TOPICS ====================
+function renderHandout() {
+  const el = document.getElementById("view-handout");
+  const hh = typeof HANDOUT_HIGHLIGHTS !== "undefined" ? HANDOUT_HIGHLIGHTS : [];
+  const sc = typeof HANDOUT_SELF_CHECK !== "undefined" ? HANDOUT_SELF_CHECK : [];
+  const v5 = typeof V5_TOPICS !== "undefined" ? V5_TOPICS : [];
+
+  let bodyHtml = "";
+  if (handoutTab === "handout") {
+    bodyHtml = `
+      <div class="grid grid-2">
+        ${hh.map(item => `
+          <div class="card">
+            <h2>${esc(item.title)}</h2>
+            <div style="white-space:pre-line;font-size:0.92rem;">${esc(item.content)}</div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="card">
+        <h2>10 câu tự kiểm tra cuối Handout (CE224.R11)</h2>
+        ${sc.map(item => `
+          <details class="accordion">
+            <summary>${esc(item.q)}</summary>
+            <div class="accordion-body"><p style="margin:10px 0 0;"><strong>Đáp án:</strong> ${esc(item.a)}</p></div>
+          </details>
+        `).join("")}
+      </div>
+    `;
+  } else {
+    bodyHtml = `
+      <div class="callout callout-info">
+        <strong>12 Chuyên đề Ôn tập chi tiết V5</strong> (từ <code>CE224_On_tap.docx</code>) — mỗi chuyên đề gồm ý tưởng, công thức và câu tự luyện có đáp án ẩn để tự kiểm tra.
+      </div>
+      <div class="grid grid-2">
+        ${v5.map(t => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <h2 style="margin:0 0 6px;">${t.id}. ${esc(t.title)}</h2>
+            </div>
+            <p style="font-size:0.9rem;margin:4px 0 8px;">${esc(t.idea)}</p>
+            <div style="margin-bottom:10px;"><code>${esc(t.formula)}</code></div>
+            <details class="accordion" style="margin-bottom:0;">
+              <summary>Tự luyện: ${esc(t.practice)}</summary>
+              <div class="accordion-body"><p style="margin:10px 0 0;"><strong>Đáp số:</strong> ${esc(t.answer)}</p></div>
+            </details>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  el.innerHTML = `
+    <div class="page-header">
+      <div>
+        <h1>Handout lý thuyết & 12 Chuyên đề V5</h1>
+        <p class="page-subtitle">Từ <code>CE224-Handout.pdf</code> và <code>CE224_On_tap.docx</code>.</p>
+      </div>
+    </div>
+
+    <div class="pill-bar">
+      <button class="pill ${handoutTab === "handout" ? "active" : ""}" onclick="handoutTab='handout';renderHandout();">Handout CE224.R11 (Mới)</button>
+      <button class="pill ${handoutTab === "v5" ? "active" : ""}" onclick="handoutTab='v5';renderHandout();">12 Chuyên đề Ôn tập V5</button>
+    </div>
+
+    ${bodyHtml}
   `;
 }
 
@@ -978,6 +1145,38 @@ function renderCalculators() {
       </div>
       <div id="arbResult" class="result-box"></div>
     </div>
+
+    <!-- 6. FIFO / BACKLOG & BATTERY -->
+    <div class="card">
+      <h2>6. FIFO / Mạng gián đoạn & Dòng trung bình Pin (Đề A/B, V5 #10–11)</h2>
+      <div class="form-grid">
+        <div class="form-field"><label>FIFO dung lượng (B)</label><input id="fb_cap" type="number" class="form-control" value="256" oninput="calcFifoPin()" /></div>
+        <div class="form-field"><label>Tốc độ vào (mẫu/s)</label><input id="fb_rate" type="number" class="form-control" value="400" oninput="calcFifoPin()" /></div>
+        <div class="form-field"><label>Byte / mẫu</label><input id="fb_bpm" type="number" class="form-control" value="2" oninput="calcFifoPin()" /></div>
+        <div class="form-field"><label>Thời gian bận (ms)</label><input id="fb_busy" type="number" class="form-control" value="250" oninput="calcFifoPin()" /></div>
+      </div>
+      <div id="fifoResult" class="result-box" style="margin-bottom:14px;"></div>
+
+      <h3>Ước lượng dòng trung bình & thời gian pin lý tưởng</h3>
+      <div class="form-grid">
+        <div class="form-field"><label>Pin (mAh)</label><input id="pin_cap" type="number" class="form-control" value="1040" oninput="calcFifoPin()" /></div>
+        <div class="form-field"><label>Đo (mA, s)</label><input id="pin_s1" type="text" class="form-control" value="12, 1" oninput="calcFifoPin()" /></div>
+        <div class="form-field"><label>Gửi (mA, s)</label><input id="pin_s2" type="text" class="form-control" value="36, 1" oninput="calcFifoPin()" /></div>
+        <div class="form-field"><label>Ngủ (mA, s)</label><input id="pin_s3" type="text" class="form-control" value="0.5, 8" oninput="calcFifoPin()" /></div>
+      </div>
+      <div id="pinResult" class="result-box"></div>
+    </div>
+
+    <!-- 7. TIMER OCR1A & MODULO -->
+    <div class="card">
+      <h2>7. Timer OCR1A (Handout R11) & Đếm modulo qua tràn (V5 #3)</h2>
+      <div class="form-grid">
+        <div class="form-field"><label>f_CPU (Hz)</label><input id="oc_fcpu" type="number" class="form-control" value="18432000" oninput="calcOcr()" /></div>
+        <div class="form-field"><label>Prescaler</label><input id="oc_pre" type="number" class="form-control" value="256" oninput="calcOcr()" /></div>
+        <div class="form-field"><label>f_int đích (Hz)</label><input id="oc_fint" type="number" class="form-control" value="1000" oninput="calcOcr()" /></div>
+      </div>
+      <div id="ocrResult" class="result-box"></div>
+    </div>
   `;
 
   calcClock();
@@ -985,6 +1184,51 @@ function renderCalculators() {
   calcAdc();
   calcAmdahl();
   calcComm();
+  calcFifoPin();
+  calcOcr();
+}
+
+function calcFifoPin() {
+  const cap = +document.getElementById("fb_cap").value || 256;
+  const rate = +document.getElementById("fb_rate").value || 400;
+  const bpm = +document.getElementById("fb_bpm").value || 2;
+  const busyMs = +document.getElementById("fb_busy").value || 250;
+  const Bps = rate * bpm;
+  const used = Bps * (busyMs / 1000);
+  const rem = cap - used;
+  const tMaxMs = (cap / Bps) * 1000;
+  document.getElementById("fifoResult").innerHTML = `
+    <div class="result-step"><strong>Tốc độ vào:</strong> ${rate} × ${bpm} = <strong>${Bps} byte/s</strong></div>
+    <div class="result-step"><strong>Trong ${busyMs} ms:</strong> tích lại <strong>${used.toFixed(1).replace(/\.0$/, "")} byte</strong> (${(used / bpm).toFixed(1).replace(/\.0$/, "")} mẫu) · Còn dư: <strong class="${rem < 0 ? "badge-danger" : ""}">${rem.toFixed(1).replace(/\.0$/, "")} byte</strong> ${rem < 0 ? "(TRÀN FIFO!)" : ""}</div>
+    <div class="result-step"><strong>Thời gian tối đa bận (FIFO rỗng):</strong> ${cap} / ${Bps} = <span class="result-highlight">${tMaxMs.toFixed(1).replace(/\.0$/, "")} ms</span> (vừa đầy đúng ${Math.floor(cap / bpm)} mẫu)</div>
+  `;
+
+  const pinCap = +document.getElementById("pin_cap").value || 1040;
+  let totalQ = 0, totalT = 0;
+  ["pin_s1", "pin_s2", "pin_s3"].forEach(id => {
+    const p = (document.getElementById(id).value || "").split(",").map(x => parseFloat(x.trim()));
+    if (p.length >= 2 && !isNaN(p[0]) && !isNaN(p[1])) {
+      totalQ += p[0] * p[1];
+      totalT += p[1];
+    }
+  });
+  const iAvg = totalT > 0 ? totalQ / totalT : 0;
+  const hours = iAvg > 0 ? pinCap / iAvg : 0;
+  document.getElementById("pinResult").innerHTML = `
+    <div class="result-step"><strong>Tổng điện lượng / chu kỳ:</strong> ${totalQ.toFixed(2).replace(/\.00$/, "")} mA·s trong ${totalT} s</div>
+    <div class="result-step"><strong>Dòng trung bình I_avg:</strong> <span class="result-highlight">${iAvg.toFixed(2)} mA</span> · <strong>Thời gian pin lý tưởng:</strong> ${pinCap} / ${iAvg.toFixed(2)} ≈ <span class="result-highlight">${hours.toFixed(1)} giờ</span> (${(hours / 24).toFixed(1)} ngày)</div>
+  `;
+}
+
+function calcOcr() {
+  const fcpu = +document.getElementById("oc_fcpu").value || 18432000;
+  const pre = +document.getElementById("oc_pre").value || 256;
+  const fint = +document.getElementById("oc_fint").value || 1000;
+  const ocr = fcpu / (pre * fint) - 1;
+  document.getElementById("ocrResult").innerHTML = `
+    <div class="result-step"><strong>Công thức:</strong> <code>OCR1A = f_CPU / (prescaler × f_int) − 1</code></div>
+    <div class="result-step"><strong>Kết quả:</strong> ${fcpu.toLocaleString("vi-VN")} / (${pre} × ${fint}) − 1 = <span class="result-highlight">${ocr.toFixed(2).replace(/\.00$/, "")}</span></div>
+  `;
 }
 
 function calcClock() {
@@ -1182,8 +1426,8 @@ function renderCheatSheet() {
   el.innerHTML = `
     <div class="page-header no-print">
       <div>
-        <h1>Cheat-sheet CE224 (Chuẩn in mang vào phòng thi)</h1>
-        <p class="page-subtitle">Thi cuối kỳ <strong>được dùng tài liệu giấy</strong>, KHÔNG được dùng thiết bị điện tử. Bấm nút In để xuất PDF / in 1–2 trang A4.</p>
+        <h1>Cheat-sheet CE224 (Tóm tắt 2 trang A4)</h1>
+        <p class="page-subtitle">⚠️ <strong>Lưu ý:</strong> Đề tham khảo A/B mới ghi <strong>KHÔNG sử dụng tài liệu</strong> (được dùng máy tính cầm tay), khác với slide Tuần 0 cũ. Dùng bản này để ôn nhanh và in học tại nhà; xác nhận lại quy chế thi trước giờ thi.</p>
       </div>
       <button class="btn btn-primary" onclick="window.print()">🖨️ In tài liệu giấy / Lưu PDF</button>
     </div>

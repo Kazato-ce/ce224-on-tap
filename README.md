@@ -5,12 +5,14 @@ Web ôn tập cuối kỳ môn **CE224 – Thiết kế hệ thống nhúng** (K
 ## Tính năng
 - **Tổng quan & Tiến độ**: lưu tiến độ tự động bằng `localStorage`.
 - **Tóm tắt theo Tuần**: Tuần 1, 2, 3, 4, 7, 8, 9 + ghi chú phần không có slide (Tuần 5, 6, 10).
-- **Trắc nghiệm (40 câu)**: lọc theo tuần, chủ đề, câu sai, câu đánh dấu; có giải thích & bẫy hay gặp.
-- **Thi thử cuối kỳ**: bốc ngẫu nhiên đúng cấu trúc **12 TN (6đ) + 2 TL (4đ)** có đồng hồ đếm ngược & barem tự chấm.
+- **Trắc nghiệm (100 câu)**: 40 câu bám slide + 30 câu Đề tham khảo A + 30 câu Đề tham khảo B; lọc theo nguồn, chủ đề, câu sai, câu đánh dấu.
+- **Thi thử cuối kỳ**: làm nguyên bản **Đề tham khảo A (FIFO)**, **Đề tham khảo B (UART)**, đề ngẫu nhiên chuẩn mới (**30 TN × 0,25đ + 1 TL 2,5đ, 75 phút**) hoặc mẫu cũ (**12 TN + 2 TL**).
+- **Bài tập Thiết kế & Tích hợp (6 bài)**: 5 bài từ `CE224-Bài-tập-thiết-kế.pdf` + 1 bài tích hợp băng tải V5.
+- **Handout & 12 Chuyên đề V5**: tóm tắt `CE224-Handout.pdf` (EDP 8 bước, Verification/Validation, HFSM, Sensor Fusion, RTOS) + 10 câu tự kiểm tra + 12 chuyên đề V5.
 - **Câu hỏi bổ sung (A1–A11 & 53–83)**: active recall, tìm kiếm, đánh dấu đã thuộc.
-- **Flashcards (32 thẻ)**: lật 3D, hỗ trợ phím tắt (`Space`, `←`, `→`, `1`, `2`).
-- **Công cụ tính toán từng bước**: Cây clock & PWM, tách trường Cache & AMAT, ADC/Nyquist, Amdahl & Crossbar/Omega, UART & phân xử bit trội 0 (I²C/CAN).
-- **Cheat-sheet in giấy**: tối ưu `@media print` để in 1–2 trang A4 mang vào phòng thi.
+- **Flashcards (44 thẻ)**: lật 3D, hỗ trợ phím tắt (`Space`, `←`, `→`, `1`, `2`).
+- **Công cụ tính toán từng bước**: Cây clock & PWM, tách trường Cache & AMAT, ADC/Nyquist, Amdahl & Crossbar/Omega, UART & phân xử I²C/CAN, FIFO/Mạng gián đoạn & Pin, Timer OCR1A.
+- **Cheat-sheet in giấy**: tối ưu `@media print` để in 1–2 trang A4 ôn tập.
 
 ## Chạy cục bộ
 Mở trực tiếp file `index.html` bằng trình duyệt (không cần cài đặt).

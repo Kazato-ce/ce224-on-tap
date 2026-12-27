@@ -43,10 +43,16 @@
           <span class="nav-icon">📚</span><span>Tóm tắt theo Tuần</span>
         </button>
         <button class="nav-item" data-view="quiz">
-          <span class="nav-icon">✅</span><span>Trắc nghiệm (40 câu)</span>
+          <span class="nav-icon">✅</span><span>Trắc nghiệm (100 câu)</span>
         </button>
         <button class="nav-item" data-view="exam">
-          <span class="nav-icon">📝</span><span>Thi thử Cuối kỳ</span>
+          <span class="nav-icon">📝</span><span>Thi thử (Đề A/B & Mới)</span>
+        </button>
+        <button class="nav-item" data-view="design">
+          <span class="nav-icon">🛠️</span><span>Bài tập Thiết kế (6 bài)</span>
+        </button>
+        <button class="nav-item" data-view="handout">
+          <span class="nav-icon">📖</span><span>Handout & 12 CĐ V5</span>
         </button>
         <button class="nav-item" data-view="supplement">
           <span class="nav-icon">📌</span><span>Bổ sung 53–83 & A1–A11</span>
@@ -67,8 +73,8 @@
 
       <div class="sidebar-footer">
         <div class="exam-note">
-          <strong>Cấu trúc thi:</strong> 12 TN (6đ) + 2 TL (4đ)<br />
-          Được dùng <strong>tài liệu giấy</strong>, cấm thiết bị điện tử.
+          <strong>Cấu trúc mới (Đề A/B):</strong> 75 phút<br />
+          30 TN (7,5đ) + 1 TL (2,5đ) · <strong>Cấm tài liệu</strong>, được dùng máy tính cầm tay.
         </div>
         <div class="footer-actions">
           <button id="themeToggle" class="btn btn-sm btn-ghost">🌙 Giao diện tối</button>
@@ -93,6 +99,12 @@
       <!-- VIEW: EXAM -->
       <section id="view-exam" class="view"></section>
 
+      <!-- VIEW: DESIGN PROBLEMS -->
+      <section id="view-design" class="view"></section>
+
+      <!-- VIEW: HANDOUT & V5 -->
+      <section id="view-handout" class="view"></section>
+
       <!-- VIEW: SUPPLEMENT -->
       <section id="view-supplement" class="view"></section>
 
@@ -113,6 +125,7 @@
   <div id="toast" class="toast no-print"></div>
 
   <script src="data.js"></script>
+  <script src="data_extra.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

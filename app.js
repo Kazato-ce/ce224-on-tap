@@ -1,10 +1,9 @@
 // CE224 Interactive Study App Logic (Vanilla JS, 100% offline, localStorage persistence)
 
-// Gộp dữ liệu bổ sung từ data_extra.js (Đề A/B, Handout R11, Bài tập thiết kế, V5)
-if (typeof EXAM_A_DATA !== "undefined" && typeof EXAM_B_DATA !== "undefined") {
-  if (!MCQ_BANK.some(q => q.id === 101)) {
-    MCQ_BANK.push(...EXAM_A_DATA.mcqs, ...EXAM_B_DATA.mcqs);
-  }
+// Gộp dữ liệu bổ sung: TOÀN BỘ 100 câu trắc nghiệm theo đúng phạm vi đề mới (Đề A, Đề B, Handout R11, V5, BT Thiết kế)
+if (typeof EXAM_A_DATA !== "undefined" && typeof EXAM_B_DATA !== "undefined" && typeof NEW_PRACTICE_MCQS !== "undefined") {
+  MCQ_BANK.length = 0;
+  MCQ_BANK.push(...EXAM_A_DATA.mcqs, ...EXAM_B_DATA.mcqs, ...NEW_PRACTICE_MCQS);
 }
 if (typeof EXTRA_FLASHCARDS !== "undefined") {
   if (!FLASHCARDS.some(f => f.id === 33)) {
@@ -298,7 +297,7 @@ function renderWeeks() {
   ` : "";
 
   const mcqBtn = w.status === "ok"
-    ? `<button class="btn btn-primary btn-sm" onclick="quizFilterWeek='${w.id}';quizFilterCat='all';quizFilterMode='all';switchView('quiz');">Luyện trắc nghiệm ${esc(w.label)}</button>`
+    ? `<button class="btn btn-primary btn-sm" onclick="quizFilterWeek='all';quizFilterCat='all';quizFilterMode='all';switchView('quiz');">Luyện 100 câu TN đề mới</button>`
     : "";
 
   el.innerHTML = `
@@ -379,7 +378,6 @@ function resetFilteredQuiz() {
 function renderQuiz() {
   const el = document.getElementById("view-quiz");
   const cats = [...new Set(MCQ_BANK.map(q => q.cat))];
-  const weeks = WEEKS_DATA.filter(w => w.status === "ok");
   const list = getFilteredMcqs();
   const keys = ["A", "B", "C", "D"];
 
@@ -437,8 +435,8 @@ function renderQuiz() {
   el.innerHTML = `
     <div class="page-header">
       <div>
-        <h1>Ngân hàng Trắc nghiệm (${MCQ_BANK.length} câu)</h1>
-        <p class="page-subtitle">Hiển thị <strong>${list.length}</strong> câu · Đã làm <strong>${done}/${list.length}</strong> · Đúng <strong>${correct}</strong></p>
+        <h1>Ngân hàng Trắc nghiệm (${MCQ_BANK.length} câu — 100% phạm vi đề mới)</h1>
+        <p class="page-subtitle">Gồm 30 câu Đề A + 30 câu Đề B + 40 câu biên soạn mới theo Handout R11, 12 Chuyên đề V5 &amp; BT Thiết kế · Đã làm <strong>${done}/${list.length}</strong> · Đúng <strong>${correct}</strong></p>
       </div>
       <div class="btn-group">
         <button class="btn btn-sm btn-danger" onclick="resetFilteredQuiz()">Làm lại các câu đang lọc</button>
@@ -447,10 +445,11 @@ function renderQuiz() {
 
     <div class="filter-bar">
       <select onchange="quizFilterWeek=this.value;renderQuiz();">
-        <option value="all" ${quizFilterWeek === "all" ? "selected" : ""}>Tất cả nguồn (100 câu)</option>
+        <option value="all" ${quizFilterWeek === "all" ? "selected" : ""}>Tất cả nguồn (100 câu đề mới)</option>
         <option value="de_a" ${quizFilterWeek === "de_a" ? "selected" : ""}>Đề tham khảo A (30 câu)</option>
         <option value="de_b" ${quizFilterWeek === "de_b" ? "selected" : ""}>Đề tham khảo B (30 câu)</option>
-        ${weeks.map(w => `<option value="${w.id}" ${quizFilterWeek === w.id ? "selected" : ""}>${esc(w.label)}</option>`).join("")}
+        <option value="handout_v5" ${quizFilterWeek === "handout_v5" ? "selected" : ""}>Handout R11 &amp; 12 Chuyên đề V5 (25 câu)</option>
+        <option value="design_bt" ${quizFilterWeek === "design_bt" ? "selected" : ""}>5 Bài tập Thiết kế &amp; Tích hợp V5 (15 câu)</option>
       </select>
       <select onchange="quizFilterCat=this.value;renderQuiz();">
         <option value="all" ${quizFilterCat === "all" ? "selected" : ""}>Tất cả chủ đề</option>
@@ -499,7 +498,7 @@ function startNewExam(durationMinutes = 75, mode = "new_random") {
     label = "Đề mẫu cũ Tuần 0 (12 TN + 2 TL)";
   } else {
     mcqs = shuffle(MCQ_BANK).slice(0, 30);
-    const pool = (typeof EXAM_A_DATA !== "undefined") ? [EXAM_A_DATA.essay, EXAM_B_DATA.essay, ...ESSAY_BANK] : ESSAY_BANK;
+    const pool = (typeof EXAM_A_DATA !== "undefined") ? [EXAM_A_DATA.essay, EXAM_B_DATA.essay] : ESSAY_BANK;
     essays = [shuffle(pool)[0]];
     mcqPointsEach = 0.25;
   }
@@ -626,7 +625,7 @@ function renderExam() {
           <p style="color:var(--text-muted);font-size:0.9rem;">Trộn ngẫu nhiên từ ngân hàng <strong>100 câu trắc nghiệm</strong> và các bài tự luận có barem.</p>
           <div class="btn-group" style="margin-top:10px;">
             <button class="btn btn-success" onclick="startNewExam(75, 'new_random')">⏱️ 30 TN + 1 TL (75 phút)</button>
-            <button class="btn" onclick="startNewExam(75, 'old_12')">12 TN + 2 TL (mẫu cũ)</button>
+            <button class="btn" onclick="startNewExam(0, 'new_random')">∞ 30 TN + 1 TL (Không giới hạn giờ)</button>
           </div>
         </div>
       </div>

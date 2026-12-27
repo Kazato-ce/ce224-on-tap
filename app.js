@@ -13,7 +13,7 @@ if (typeof EXTRA_FLASHCARDS !== "undefined") {
 if (typeof INCONSISTENCIES_DATA !== "undefined") {
   if (!INCONSISTENCIES_DATA.some(s => s.includes("Đề tham khảo A/B"))) {
     INCONSISTENCIES_DATA.unshift(
-      "Cấu trúc thi cuối kỳ (CẬP NHẬT TỪ ĐỀ A/B HK1 2026-2027): 75 phút, KHÔNG sử dụng tài liệu, được dùng máy tính cầm tay. 30 câu TN × 0,25 đ (7,5 đ) + 1 câu TL gồm a/b/c (2,5 đ). Khác với slide Tuần 0 cũ (12 TN + 2 TL, dùng tài liệu giấy) — cần theo thông báo mới nhất của giảng viên!",
+      "Cấu trúc thi cuối kỳ (CẬP NHẬT TỪ ĐỀ A/B HK1 2026-2027): 75 phút, KHÔNG sử dụng tài liệu, được dùng máy tính cầm tay. 30 câu TN × 0,25 đ (7,5 đ) + 1 câu TL gồm a/b/c (2,5 đ). Đã bỏ hoàn toàn mẫu thi thử cũ khỏi web.",
       "Đề tham khảo A, Câu 11: Đề ghi '2400 byte/s hữu ích', 48 byte → 48/2400 = 20 ms (đáp án bảng: C — ĐÚNG). File giải thích gốc Đề A ghi nhầm 2400 thành bit/s nên tính ra 200 ms."
     );
   }
@@ -182,7 +182,7 @@ function renderDashboard() {
     ? `<div class="table-wrap"><table><thead><tr><th>Thời gian</th><th>Trắc nghiệm (/6)</th><th>Tự luận (/4)</th><th>Tổng (/10)</th></tr></thead><tbody>
         ${state.examHistory.slice(0, 6).map(h => `<tr><td>${esc(h.date)}</td><td>${h.mcqScore.toFixed(2)}</td><td>${h.essayScore.toFixed(2)}</td><td><strong>${h.total.toFixed(2)}</strong></td></tr>`).join("")}
       </tbody></table></div>`
-    : `<p style="color:var(--text-muted);font-size:0.9rem;">Chưa có lần thi thử nào. Bấm <strong>Thi thử Cuối kỳ</strong> để bắt đầu đề chuẩn 12 TN + 2 TL.</p>`;
+    : `<p style="color:var(--text-muted);font-size:0.9rem;">Chưa có lần thi thử nào. Bấm <strong>Thi thử (Đề A/B & Mới)</strong> để bắt đầu đề chuẩn 30 TN + 1 TL (75 phút).</p>`;
 
   el.innerHTML = `
     <div class="hero">
@@ -229,7 +229,7 @@ function renderDashboard() {
           <li><strong>Thời gian: 75 phút.</strong> <strong>KHÔNG sử dụng tài liệu.</strong> Được sử dụng máy tính cầm tay.</li>
           <li><strong>Phần Trắc nghiệm (7,5 đ):</strong> 30 câu × 0,25 đ.</li>
           <li><strong>Phần Tự luận (2,5 đ):</strong> 1 câu thiết kế & tính toán gồm 3 ý: <strong>(a)</strong> Vẽ sơ đồ khối 1,0 đ · <strong>(b)</strong> Tính toán 1,0 đ · <strong>(c)</strong> Kiểm chứng / đề xuất 0,5 đ.</li>
-          <li><strong>Lưu ý so với slide Tuần 0 cũ:</strong> Slide đầu kỳ ghi 12 TN + 2 TL & được dùng tài liệu giấy — ưu tiên ôn theo chuẩn <strong>Đề tham khảo A/B mới nhất</strong> (không tài liệu!).</li>
+          <li><strong>Quy chế thi mới nhất:</strong> Theo cấu trúc <strong>Đề tham khảo A & B</strong> (75 phút, 30 TN + 1 TL, không dùng tài liệu).</li>
         </ul>
         <div class="callout callout-warn" style="margin-bottom:0;">
           <strong>Điểm nhấn mới:</strong> Bổ sung đầy đủ <strong>Verification/Validation, HFSM (History/Reset/Preemptive), Sensor Fusion (Marzullo vs Schmid & Schossmaier), FIFO/Backlog, Dòng trung bình/Pin, 6 Bài tập Thiết kế thực tế</strong>.
@@ -491,11 +491,6 @@ function startNewExam(durationMinutes = 75, mode = "new_random") {
     essays = [EXAM_B_DATA.essay];
     mcqPointsEach = 0.25;
     label = EXAM_B_DATA.title;
-  } else if (mode === "old_12") {
-    mcqs = shuffle(MCQ_BANK).slice(0, 12);
-    essays = shuffle(ESSAY_BANK).slice(0, 2);
-    mcqPointsEach = 0.5;
-    label = "Đề mẫu cũ Tuần 0 (12 TN + 2 TL)";
   } else {
     mcqs = shuffle(MCQ_BANK).slice(0, 30);
     const pool = (typeof EXAM_A_DATA !== "undefined") ? [EXAM_A_DATA.essay, EXAM_B_DATA.essay] : ESSAY_BANK;

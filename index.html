@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ôn tập CE224 — Thiết kế hệ thống nhúng (STM32F407VET6)</title>
-  <link rel="stylesheet" href="styles.css?v=20261227" />
+  <link rel="icon" type="image/webp" href="logo.webp" />
+  <link rel="stylesheet" href="styles.css?v=20270102" />
 </head>
 <body>
   <div class="app-shell">
@@ -12,6 +13,7 @@
     <header class="mobile-header no-print">
       <button id="mobileMenuBtn" class="icon-btn" aria-label="Mở menu">☰</button>
       <div class="brand-compact">
+        <img src="logo.webp" alt="Logo CE224" class="brand-logo-sm" />
         <span class="brand-badge">CE224</span>
         <strong>Ôn tập Hệ thống nhúng</strong>
       </div>
@@ -24,7 +26,7 @@
     <!-- Sidebar Navigation -->
     <aside id="sidebar" class="sidebar no-print">
       <div class="sidebar-brand">
-        <div class="brand-logo">M4</div>
+        <img src="logo.webp" alt="Logo CE224" class="brand-logo-img" />
         <div>
           <div class="brand-title">CE224 · UIT</div>
           <div class="brand-sub">STM32F407VET6 "Black"</div>
@@ -124,8 +126,10 @@
 
   <div id="toast" class="toast no-print"></div>
 
-  <script src="data.js?v=20261227"></script>
-  <script src="data_extra.js?v=20261227"></script>
-  <script src="app.js?v=20261227"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="data.js?v=20270102"></script>
+  <script src="data_extra.js?v=20270102"></script>
+  <script src="workbench.js?v=20270102"></script>
+  <script src="app.js?v=20270102"></script>
 </body>
 </html>

@@ -53,6 +53,7 @@ let suppTab = "B"; // A | B
 let suppCat = "all";
 let suppQuery = "";
 let handoutTab = "handout"; // handout | v5
+let designTab = "workbench"; // workbench | list
 let fcCat = "all";
 let fcOnlyNeedReview = false;
 let fcIndex = 0;
@@ -738,13 +739,39 @@ function renderExam() {
 function renderDesign() {
   const el = document.getElementById("view-design");
   const list = typeof DESIGN_PROBLEMS !== "undefined" ? DESIGN_PROBLEMS : [];
+
+  const tabsHtml = `
+    <div class="pill-bar">
+      <button class="pill ${designTab === "workbench" ? "active" : ""}" onclick="designTab='workbench';renderDesign();">🔧 Bàn ráp mạch tương tác (3D + Mô phỏng)</button>
+      <button class="pill ${designTab === "list" ? "active" : ""}" onclick="designTab='list';renderDesign();">📄 Đề bài &amp; Gợi ý giải chi tiết (${list.length} bài)</button>
+    </div>
+  `;
+
+  if (designTab === "workbench") {
+    el.innerHTML = `
+      <div class="page-header">
+        <div>
+          <h1>Bài tập Thiết kế &amp; Bàn ráp mạch CE224</h1>
+          <p class="page-subtitle">Kéo thả linh kiện vào sơ đồ khối, kiểm tra lỗi, xoay mô hình 3D và chạy mô phỏng cho từng bài thiết kế.</p>
+        </div>
+      </div>
+      ${tabsHtml}
+      <div id="wb_container"></div>
+    `;
+    if (typeof window.renderWorkbench === "function") {
+      window.renderWorkbench("wb_container");
+    }
+    return;
+  }
+
   el.innerHTML = `
     <div class="page-header">
       <div>
-        <h1>Bài tập Thiết kế & Tích hợp (${list.length} bài)</h1>
+        <h1>Bài tập Thiết kế &amp; Tích hợp (${list.length} bài)</h1>
         <p class="page-subtitle">Tổng hợp từ <code>CE224-Bài-tập-thiết-kế.pdf</code> (TS. Đoàn Duy) và bài tích hợp trong <code>CE224_On_tap.docx</code> (V5).</p>
       </div>
     </div>
+    ${tabsHtml}
 
     <div class="callout">
       <strong>Cách lập luận khi giải tự luận thiết kế:</strong> (1) Rút yêu cầu (đại lượng, dải đo, sai số, thời gian, điện áp, dòng) → (2) Đặt cạnh thông số linh kiện, tính rồi so sánh → (3) Kiểm tra chỗ nối (điện áp, loại tín hiệu, chiều truyền) → (4) Vẽ sơ đồ ghi rõ tên khối, giao tiếp, mũi tên chiều.
